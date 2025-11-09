@@ -1,0 +1,149 @@
+/* trunk UI - Chrome-inspired but softer */
+:root {
+  --bg: #0f1115;
+  --surface: #161c24;
+  --surface-2: #1b232d;
+  --border: #222832;
+  --text: #e5e7eb;
+  --muted: #a0a6b0;
+  --accent: #5b9bd5;
+  --radius: 14px;
+  --radius-big: 18px;
+  --shadow: 0 8px 24px rgba(0,0,0,0.35);
+  --trans-fast: 120ms cubic-bezier(.2,.8,.2,1);
+  --trans-med: 240ms cubic-bezier(.2,.8,.2,1);
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden; /* prevent any scrollbar in topbar */
+  font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+#titlebar {
+  display: grid;
+  grid-template-columns: 1fr minmax(480px, 800px) 1fr;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  padding: 10px 12px;
+  background: var(--bg);
+  /* No border and no overflow to match background */
+  overflow: hidden;
+  user-select: none;
+}
+
+#tabs {
+  position: relative;
+  min-width: 0; /* allow shrinking inside grid without overflow */
+}
+#tabsScroller {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  padding-bottom: 2px; /* space for custom scrollbar */
+}
+/* Elegant thin scrollbar for the tabs scroller */
+#tabsScroller::-webkit-scrollbar { height: 8px; }
+#tabsScroller::-webkit-scrollbar-track { background: transparent; }
+#tabsScroller::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 8px;
+  border: 2px solid transparent; /* creates inset track look */
+  background-clip: content-box;
+}
+#tabsScroller:hover::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--surface-2), var(--surface)); background-clip: content-box; }
+
+/* Subtle fade edges when scrollable */
+#tabs::before, #tabs::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 24px;
+  pointer-events: none;
+}
+#tabs::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); opacity: 0; transition: opacity var(--trans-fast); }
+#tabs::after  { right: 0; background: linear-gradient(270deg, var(--bg), transparent); opacity: 0; transition: opacity var(--trans-fast); }
+#tabs.has-left::before { opacity: 1; }
+#tabs.has-right::after { opacity: 1; }
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto; /* prevent shrinking */
+  max-width: 220px;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  opacity: 0.9;
+  transition: background var(--trans-fast), transform var(--trans-fast), opacity var(--trans-fast), border-color var(--trans-fast);
+  box-shadow: none;
+}
+.tab:hover { background: var(--surface-2); opacity: 1; }
+.tab.active { border-color: var(--accent); box-shadow: var(--shadow); }
+.tab .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab .close { margin-left: 8px; opacity: .7; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.tab .close:hover { opacity: 1; color: var(--text); }
+
+#newTab {
+  width: 36px; height: 36px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--trans-fast), transform var(--trans-fast);
+}
+#newTab:hover { background: var(--surface-2); }
+#newTab:active { transform: scale(.97); }
+
+#omnibox {
+  display: flex;
+  justify-content: center;
+}
+#address {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-big);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: background var(--trans-fast), border-color var(--trans-fast), transform var(--trans-fast), box-shadow var(--trans-med);
+  box-shadow: none;
+}
+#address:hover { background: var(--surface-2); }
+#address:focus {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px rgba(91,155,213,.15);
+  transform: translateZ(0) scale(1.01);
+}
+
+#status {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  color: var(--muted);
+  overflow: hidden;
+}
+#htmlTag { opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* enter animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#titlebar { animation: fadeInUp var(--trans-med); }
+.tab { animation: fadeInUp var(--trans-med); }
